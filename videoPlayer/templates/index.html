@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Continuous Video Player</title>
+    <style>
+      body {
+        background: linear-gradient(180deg, #0b1020, #050814);
+        margin: 0;
+        overflow: hidden;
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      }
+
+      /* ---------- STAGE ---------- */
+      #video-stage {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      /* ---------- VIDEO STYLE ---------- */
+      #video-stage video {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+
+        /* 🔒 SAME RATIO AS IMAGE */
+        height: 92vh;
+        width: auto;
+        aspect-ratio: 2 / 3;
+        object-fit: contain;
+
+        background: black;
+
+        /* 🎯 POSITIONING */
+        left: 50vw; /* 👉 30% empty on left, 70% on right */
+
+        /* Subtle premium depth */
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.6),
+          0 0 40px rgba(255, 153, 0, 0.15);
+        border-radius: 8px;
+      }
+
+      /* ---------- OPTIONAL SIDE VISUAL (EMPTY SPACE ENHANCEMENT) ---------- */
+      #video-stage::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 30vw;
+        height: 100%;
+        background: linear-gradient(
+          to right,
+          rgba(0, 188, 212, 0.08),
+          transparent
+        );
+      }
+
+      /* ---------- UNMUTE BUTTON ---------- */
+      #unmute {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 20;
+        padding: 10px 18px;
+        font-size: 15px;
+        background: #111827;
+        color: #e5e7eb;
+        border: 1px solid rgba(255, 153, 0, 0.5);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      #unmute:hover {
+        background: #1f2937;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="unmute">🔊 Enable Sound</button>
+
+    <div id="video-stage">
+      <video id="videoA" muted autoplay playsinline></video>
+      <video id="videoB" muted playsinline style="display: none"></video>
+    </div>
+
+    <script>
+      let active = "A";
+      let nextVideoURL = null;
+
+      const videoA = document.getElementById("videoA");
+      const videoB = document.getElementById("videoB");
+      const unmuteBtn = document.getElementById("unmute");
+
+      async function fetchNextURL() {
+        const res = await fetch("/next-video");
+        const data = await res.json();
+        return data.url;
+      }
+
+      async function preloadNext() {
+        nextVideoURL = await fetchNextURL();
+        const preloadVideo = active === "A" ? videoB : videoA;
+        preloadVideo.src = nextVideoURL;
+        preloadVideo.load();
+      }
+
+      async function startFirst() {
+        const url = await fetchNextURL();
+        videoA.src = url;
+        videoA.load();
+        await videoA.play();
+        preloadNext();
+      }
+
+      function swapVideos() {
+        const current = active === "A" ? videoA : videoB;
+        const next = active === "A" ? videoB : videoA;
+
+        current.style.display = "none";
+        next.style.display = "block";
+        next.currentTime = 0;
+        next.play();
+
+        active = active === "A" ? "B" : "A";
+        preloadNext();
+      }
+
+      videoA.addEventListener("ended", swapVideos);
+      videoB.addEventListener("ended", swapVideos);
+
+      unmuteBtn.onclick = () => {
+        videoA.muted = false;
+        videoB.muted = false;
+        unmuteBtn.style.display = "none";
+      };
+
+      window.onload = startFirst;
+    </script>
+  </body>
+</html>

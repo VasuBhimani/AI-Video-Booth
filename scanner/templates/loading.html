@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Processing...</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+<style>
+/* =========================
+   AWS COMMUNITY DAY THEME
+   ========================= */
+
+:root {
+  --aws-orange: #ff9900;
+  --aws-cyan: #00bcd4;
+  --bg-dark: #0b1020;
+  --bg-darker: #050814;
+  --text-muted: #9ca3af;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* =========================
+   PAGE BASE
+   ========================= */
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-dark), var(--bg-darker));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  color: white;
+  text-align: center;
+}
+
+/* =========================
+   PARTICLE BACKGROUND
+   ========================= */
+
+#particle-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Subtle side glow panels */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 20vw;
+  height: 100%;
+  z-index: -1;
+}
+
+body::before {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 188, 212, 0.08),
+    transparent
+  );
+}
+
+body::after {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgba(255, 153, 0, 0.08),
+    transparent
+  );
+}
+
+/* =========================
+   SPINNER
+   ========================= */
+
+.spinner {
+  border: 5px solid rgba(255, 153, 0, 0.2);
+  border-top: 5px solid var(--aws-orange);
+  border-radius: 50%;
+  width: 70px;
+  height: 70px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30px;
+  box-shadow: 0 0 25px rgba(255, 153, 0, 0.4);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================
+   TITLE TEXT
+   ========================= */
+
+h2 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--aws-orange);
+  text-shadow: 0 0 15px rgba(255, 153, 0, 0.6);
+}
+
+h2::after {
+  content: "";
+  display: block;
+  width: 120px;
+  height: 4px;
+  margin: 18px auto 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--aws-orange),
+    transparent
+  );
+  border-radius: 3px;
+  animation: pulseLine 2s infinite ease-in-out;
+}
+
+@keyframes pulseLine {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+   ========================= */
+
+@media (max-width: 768px) {
+
+  .spinner {
+    width: 55px;
+    height: 55px;
+    border-width: 4px;
+  }
+
+  h2 {
+    font-size: 20px;
+    padding: 0 20px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <canvas id="particle-grid"></canvas>
+
+    <div class="spinner"></div>
+    <h2>Processing... Please wait</h2>
+
+    <script>
+      
+      const particleCanvas = document.getElementById("particle-grid");
+      const particleCtx = particleCanvas.getContext('2d');
+      let particles = [];
+
+      function setupParticleGrid() {
+          particleCanvas.width = window.innerWidth;
+          particleCanvas.height = window.innerHeight;
+          particles = [];
+          const particleCount = 100;
+          for (let i = 0; i < particleCount; i++) {
+              particles.push({
+                  x: Math.random() * particleCanvas.width,
+                  y: Math.random() * particleCanvas.height,
+                  radius: Math.random() * 1.5 + 0.5,
+                  opacity: Math.random() * 0.5 + 0.2
+              });
+          }
+      }
+      
+      function animateParticles() {
+          particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+          particles.forEach(p => {
+              p.opacity += (Math.random() - 0.5) * 0.01;
+              if (p.opacity < 0.2) p.opacity = 0.2;
+              if (p.opacity > 0.7) p.opacity = 0.7;
+
+              particleCtx.beginPath();
+              particleCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+              particleCtx.fillStyle = `rgba(162, 103, 255, ${p.opacity})`;
+              particleCtx.fill();
+          });
+          requestAnimationFrame(animateParticles);
+      }
+
+      
+      setupParticleGrid();
+      animateParticles();
+      window.addEventListener('resize', setupParticleGrid);
+
+
+      // Original Backend Polling Logic
+      function checkTaskStatus() {
+        fetch("/check_task_status")
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.status === "complete") {
+              window.location.href = data.redirect;
+            } else {
+              setTimeout(checkTaskStatus, 1000); 
+            }
+          })
+          .catch((error) => {
+            console.error("Error checking task status:", error);
+            
+            setTimeout(checkTaskStatus, 1000); 
+          });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(checkTaskStatus, 1000);
+      });
+
+      async function pollStatus(sessionId) {
+        const interval = setInterval(async () => {
+          try {
+            const response = await fetch(`/check_status/${sessionId}`);
+            const data = await response.json();
+
+            if (data.webhook_received) {
+              clearInterval(interval);
+              window.location.href = "/";
+            }
+          } catch (err) {
+            console.error("Polling error:", err);
+          }
+        }, 1000); 
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id");
+      if (sessionId) {
+        pollStatus(sessionId);
+      }
+    </script>
+  </body>
+</html>

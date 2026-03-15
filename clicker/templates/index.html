@@ -1,0 +1,379 @@
+<!doctype html>
+<html>
+  <head>
+    <title>AWS Community Day | Vision Capture</title>
+
+    <style>
+      /* =========================
+   AWS COMMUNITY DAY THEME
+   ========================= */
+
+      :root {
+        --aws-orange: #ff9900;
+        --aws-blue: #1f2937;
+        --aws-cyan: #00bcd4;
+        --bg-dark: #0b1020;
+        --bg-darker: #050814;
+        --text-muted: #9ca3af;
+      }
+
+      /* Reset */
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Page base */
+      body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(180deg, var(--bg-dark), var(--bg-darker));
+        font-family: "Segoe UI", Roboto, Arial, sans-serif;
+        color: white;
+        overflow: hidden;
+      }
+
+      /* =========================
+   LOADING / STATUS
+   ========================= */
+
+      #loading {
+        position: absolute;
+        top: 42%;
+        width: 100%;
+        text-align: center;
+
+        /* TEXT */
+        font-size: 48px; /* 🔥 BIGGER TEXT */
+        font-weight: 500;
+        letter-spacing: 6px; /* premium spacing */
+        color: #cbd5e1; /* soft enterprise white */
+
+        text-transform: uppercase;
+      }
+
+      /* ORANGE STATUS LINE */
+      .status-line {
+        width: 400px; /* 🔥 WIDER LINE */
+        height: 6px; /* 🔥 THICKER LINE */
+        margin: 22px auto 0;
+
+        background: linear-gradient(
+          to right,
+          transparent,
+          #ff9900,
+          transparent
+        );
+
+        border-radius: 4px;
+
+        animation: statusPulse 1.8s ease-in-out infinite;
+      }
+
+      /* Subtle pulse animation (formal) */
+      @keyframes statusPulse {
+        0% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.3;
+        }
+      }
+      /* =========================
+   CAMERA WRAPPER
+   ========================= */
+
+      #camera-wrapper {
+        display: none;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Subtle background panels (fills empty space) */
+      #camera-wrapper::before,
+      #camera-wrapper::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 30vw;
+        height: 100%;
+        z-index: 1;
+      }
+
+      #camera-wrapper::before {
+        left: 0;
+        background: linear-gradient(
+          to right,
+          rgba(0, 188, 212, 0.08),
+          transparent
+        );
+      }
+
+      #camera-wrapper::after {
+        right: 0;
+        background: linear-gradient(
+          to left,
+          rgba(255, 153, 0, 0.08),
+          transparent
+        );
+      }
+
+      /* =========================
+   CAMERA FRAME
+   ========================= */
+
+      #camera-frame {
+        position: relative;
+        z-index: 5;
+        padding: 10px;
+        border-radius: 18px;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 188, 212, 0.8),
+          rgba(255, 153, 0, 0.9)
+        );
+      }
+
+      /* Inner shadow for depth */
+      #camera-frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 18px;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+        pointer-events: none;
+      }
+
+      /* =========================
+   CAMERA VIDEO
+   ========================= */
+
+      #camera {
+        height: 92vh; /* safe for all screens */
+        width: auto;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 14px;
+        background: black;
+
+        /* Fix mirror preview */
+        transform: scaleX(-1);
+      }
+
+      /* =========================
+   COUNTDOWN
+   ========================= */
+
+      #countdown {
+        position: absolute;
+        z-index: 20;
+        font-size: 120px;
+        font-weight: 600;
+        color: var(--aws-orange);
+        letter-spacing: 2px;
+        text-shadow: 0 0 20px rgba(255, 153, 0, 0.6);
+        display: none;
+        animation: countdownFade 1s infinite;
+      }
+
+      @keyframes countdownFade {
+        0% {
+          opacity: 0.4;
+          transform: scale(0.95);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0.4;
+          transform: scale(0.95);
+        }
+      }
+
+      /* =========================
+   SUBTLE SCAN EFFECT
+   ========================= */
+
+      .scan-line {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(
+          to right,
+          transparent,
+          var(--aws-cyan),
+          transparent
+        );
+        animation: scanMove 3s linear infinite;
+        z-index: 10;
+      }
+
+      @keyframes scanMove {
+        0% {
+          top: 0%;
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          top: 100%;
+          opacity: 0;
+        }
+      }
+
+      /* =========================
+   CAPTURE FLASH
+   ========================= */
+
+      .flash {
+        position: absolute;
+        inset: 0;
+        background: white;
+        opacity: 0;
+        animation: flash 0.2s ease-out;
+        z-index: 100;
+      }
+
+      @keyframes flash {
+        from {
+          opacity: 0.8;
+        }
+        to {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loading">
+      AWS VISION SYSTEM READY
+      <div class="status-line"></div>
+    </div>
+
+    <div id="camera-wrapper">
+      <!-- Moving streams -->
+      <div class="stream" style="left: 10%; animation-delay: 0s"></div>
+      <div class="stream" style="left: 30%; animation-delay: 2s"></div>
+      <div class="stream" style="left: 70%; animation-delay: 1s"></div>
+      <div class="stream" style="left: 90%; animation-delay: 3s"></div>
+
+      <div id="camera-frame">
+        <div class="energy-ring"></div>
+        <div class="scan-line"></div>
+        <video id="camera" autoplay playsinline></video>
+      </div>
+
+      <div id="countdown"></div>
+    </div>
+
+    <canvas id="canvas" style="display: none"></canvas>
+
+    <script>
+      const loading = document.getElementById("loading");
+      const camera = document.getElementById("camera");
+      const canvas = document.getElementById("canvas");
+      const countdown = document.getElementById("countdown");
+      const wrapper = document.getElementById("camera-wrapper");
+
+      let stream = null;
+      let busy = false;
+
+      async function pollTrigger() {
+        if (busy) return;
+        const res = await fetch("/capture-status");
+        const data = await res.json();
+        if (data.trigger) {
+          busy = true;
+          startCamera(data.user_id);
+        }
+      }
+
+      async function startCamera(userId) {
+        loading.style.display = "none";
+        wrapper.style.display = "flex";
+        countdown.style.display = "block";
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: false,
+        });
+
+        camera.srcObject = stream;
+
+        let time = 3;
+        countdown.innerText = time;
+
+        const timer = setInterval(() => {
+          time--;
+          countdown.innerText = time;
+          if (time === 0) {
+            clearInterval(timer);
+            countdown.style.display = "none";
+            takePhoto(userId);
+          }
+        }, 1000);
+      }
+
+      function takePhoto(userId) {
+        const vw = camera.videoWidth;
+        const vh = camera.videoHeight;
+
+        const targetRatio = 2 / 3;
+        let cw, ch;
+
+        if (vw / vh > targetRatio) {
+          ch = vh;
+          cw = ch * targetRatio;
+        } else {
+          cw = vw;
+          ch = cw / targetRatio;
+        }
+
+        const sx = (vw - cw) / 2;
+        const sy = (vh - ch) / 2;
+
+        canvas.width = 1024;
+        canvas.height = 1536;
+
+        canvas
+          .getContext("2d")
+          .drawImage(camera, sx, sy, cw, ch, 0, 0, 1024, 1536);
+
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          `<div class="flash"></div>`,
+        );
+
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+
+        wrapper.style.display = "none";
+        loading.style.display = "block";
+
+        fetch("/upload-photo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            image: canvas.toDataURL("image/jpeg", 0.95),
+            user_id: userId,
+          }),
+        }).finally(() => (busy = false));
+      }
+
+      setInterval(pollTrigger, 1000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+curl -X POST http://localhost:5000/webhook   -H "Content-Type: application/json"   -d '{
+    "id": "ABC-0011",
+    "name": "Alice",
+    "email": "alice@test.com"
+  }'
