@@ -83,10 +83,9 @@ def upload_photo():
 
     print("hyyyyyy")
 
-    # image_processing(image_bytes, user_id)
 
     print(f"Photo saved: raw/{user_id}.jpg")
-    update_cpt_flag()
+    # update_cpt_flag()
     trigger_capture = False
     capture_user_id = None
     capture_in_progress = False
@@ -95,21 +94,21 @@ def upload_photo():
     return jsonify(status="uploaded")
 
 
-def update_cpt_flag():
-    if capture_user_id is None or len(capture_user_id) > 10:
-        print(f"Skipping DB update: capture_user_id='{capture_user_id}'")
-        return
-    try:
-        cursor = db_conn.cursor()
-        cursor.execute(
-            "UPDATE users SET cpt = '0' WHERE id = %s",
-            (capture_user_id,)
-        )
-        db_conn.commit()
-        cursor.close()
-        print(f"DB updated: cpt set to 0 for user {capture_user_id}")
-    except Exception as e:
-        print(f"DB update error: {e}")
+# def update_cpt_flag():
+#     if capture_user_id is None or len(capture_user_id) > 10:
+#         print(f"Skipping DB update: capture_user_id='{capture_user_id}'")
+#         return
+#     try:
+#         cursor = db_conn.cursor()
+#         cursor.execute(
+#             "UPDATE users SET cpt = '0' WHERE id = %s",
+#             (capture_user_id,)
+#         )
+#         db_conn.commit()
+#         cursor.close()
+#         print(f"DB updated: cpt set to 0 for user {capture_user_id}")
+#     except Exception as e:
+#         print(f"DB update error: {e}")
 
 
 def send_webhook():

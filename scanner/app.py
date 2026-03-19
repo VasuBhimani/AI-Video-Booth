@@ -98,11 +98,11 @@ def scan_qr():
         if not user:
             return jsonify({'success': False, 'message': 'User not found'}), 404
 
-        if user.get('flag') == 0 or user.get('cpt') == 0:
-            return jsonify({
-                'success': False,
-                'message': 'Your image is in creation, please wait'
-            }), 200
+        # if user.get('flag') == 0 or user.get('cpt') == 0:
+        #     return jsonify({
+        #         'success': False,
+        #         'message': 'Your image is in creation, please wait'
+        #     }), 200
 
         def send_webhook():
             try:
@@ -141,10 +141,15 @@ def create_guest():
         conn = get_db_connection()
         cursor = conn.cursor()
 
+        # cursor.execute("""
+        #     INSERT INTO users (id, name, email, flag, cpt)
+        #     VALUES (%s, %s, %s, %s, %s)
+        # """, (new_id, "Guest", email, 1, 1))
+        
         cursor.execute("""
-            INSERT INTO users (id, name, email, flag, cpt)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (new_id, "Guest", email, 1, 1))
+            INSERT INTO users (id, name, email)
+            VALUES (%s, %s, %s)
+        """, (new_id, "Guest", email))
 
         conn.commit()
         cursor.close()
